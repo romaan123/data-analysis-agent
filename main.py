@@ -5,43 +5,58 @@ from slack_tool import slack_send_message
 from deepagents import create_deep_agent
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain_core.utils.uuid import uuid7
-from langchain_groq import ChatGroq
+import pandas as pd
+
+# Use the 2026-standard LangChain Google connector
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_dotenv()
 
-# 1. Setup Backend
+# 1. Setup Backend & Data
 backend = get_backend()
 raw = backend._sandbox 
 
-# 2. Upload Data
 print("Uploading data...")
-try:
-    with open("data/sales_data.csv", "rb") as f:
-        raw.fs.upload_file(f.read(), "/home/daytona/data/sales_data.csv")
-    print("Upload successful!")
-except Exception as e:
-    print(f"Upload failed: {e}")
+with open("data/sales_data.csv", "rb") as f:
+    raw.fs.upload_file(f.read(), "/home/daytona/data/sales_data.csv")
+print("Upload successful!")
 
-# 3. TOOLS (Keep docstrings short to save tokens)
+# 2. Tools
 def write_to_file(file_path: str, content: str) -> str:
-    """Write text to a file path."""
+    """Writes text content to a specific file path in the sandbox."""
     raw.fs.upload_file(content.encode(), file_path)
-    return f"Wrote {file_path}"
+    return f"Successfully wrote to {file_path}"
 
 def execute_command(command: str) -> str:
-    """Run a shell command."""
+    """Executes a shell command in the sandbox and returns output."""
     result = raw.process.exec(command)
-    return f"Out: {result.stdout}"
+    return f"STDOUT: {result.stdout}\nSTDERR: {result.stderr}"
 
-# 4. Initialize Groq 8B
-llm = ChatGroq(
-    model="llama-3.1-8b-instant", 
-    groq_api_key=os.getenv("GROQ_API_KEY"),
+def get_sales_summary() -> str:
+    """
+    Reads the sales data from the sandbox and returns a 
+    concise text summary of Total Revenue per Item Type.
+    """
+    # 1. Access the data (Daytona sandbox path)
+    file_path = "/home/daytona/data/sales_data.csv"
+    
+    # 2. Process locally with Pandas (0 tokens used!)
+    df = pd.read_csv(file_path)
+    df.columns = df.columns.str.strip() # Clean column names
+    
+    summary = df.groupby('Item Type')['Total Revenue'].sum().sort_values(ascending=False).reset_index()
+    
+    # 3. Return a tiny string that fits in the LLM's 'brain'
+    return summary.to_string(index=False)
+
+# 3. Initialize Gemini 2.0 (The 2026 Fix)
+llm = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash-lite", 
+    google_api_key=os.getenv("GOOGLE_API_KEY"),
     temperature=0
 )
 
-# Use only essential tools to reduce token overhead
-all_tools = [write_to_file, execute_command]
+all_tools = [get_sales_summary, slack_send_message]
 
 agent = create_deep_agent(
     model=llm, 
@@ -50,19 +65,21 @@ agent = create_deep_agent(
     checkpointer=InMemorySaver(),
 )
 
-# 5. CONCISE TASK (Short prompts = fewer tokens)
-# Change the thread_id to something new to clear memory
-config = {"configurable": {"thread_id": "fresh-start-001"}}
+# 4. Run Task
+config = {"configurable": {"thread_id": str(uuid7())}}
 input_message = {
     "role": "user",
-    "content": "Chart 'Total Revenue' vs 'Item Type' from '/home/daytona/data/sales_data.csv'. Save to '/home/daytona/data/revenue_chart.png' and upload to Slack."
+    "content": (
+        "1. Use the 'get_sales_summary' tool to get the revenue data.\n"
+        "2. Format that data into a clean table.\n"
+        "3. Send that final table to Slack using 'slack_send_message'."
+    )
 }
 
-print("Agent is starting (Low-Token Mode)...")
+print("Agent is starting with Gemini 2.0 Flash...")
 try:
     for step in agent.stream({"messages": [input_message]}, config, stream_mode="values"):
         if "messages" in step and step["messages"]:
             step["messages"][-1].pretty_print()
 except Exception as e:
-    # If TPM still hits, we wait 10 seconds and try one last time
     print(f"\nExecution snag: {e}")
