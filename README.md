@@ -1,7 +1,7 @@
-🚀 Universal AI Data Analyst Agent
+# 🚀 Universal AI Data Analyst Agent
 An autonomous data pipeline that transforms raw CSV datasets into executive-level Slack reports using LLM reasoning and automated visualization.
 
-🛠️ Tech Stack
+# 🛠️ Tech Stack
 Daytona: Standardized development environment and workspace management.
 
 LangChain: Agentic orchestration and tool-calling framework.
@@ -14,7 +14,7 @@ Slack SDK: Automated delivery of markdown reports and multi-part file uploads.
 
 Pandas & Seaborn: Local statistical processing and dynamic dashboard generation.
 
-⚙️ Architecture
+# ⚙️ Architecture
 Ingestion: Automatically scans the /data directory for CSV files and processes them locally to minimize token costs.
 
 Visualization: Dynamically generates high-resolution Seaborn dashboards based on detected data types.
@@ -25,7 +25,7 @@ Delivery: Dispatches a structured report (Text + Image) to a designated Slack ch
 
 Monitoring: Every execution step is traced in real-time via LangSmith for auditing and debugging.
 
-🚀 Quick Start
+# 🚀 Quick Start
 1. Environment Setup
 Create a .env file in the root directory and populate it with your credentials:
 
@@ -51,7 +51,9 @@ python agent.py
 
 # 📁 Project Structure
 agent.py: Core logic for data discovery, AI reasoning, and orchestration.
+
 slack_tool.py: Specialized LangChain tool for handling Slack API interactions.
+
 data/: Local directory for input CSVs and generated visualization outputs.
 
 .gitignore: Pre-configured to protect sensitive .env files and local datasets.
