@@ -1,33 +1,33 @@
 🚀 Universal AI Data Analyst Agent
-An autonomous pipeline that transforms raw CSV data into executive-level Slack reports using LLM reasoning and automated visualization.
+An autonomous data pipeline that transforms raw CSV datasets into executive-level Slack reports using LLM reasoning and automated visualization.
 
 🛠️ Tech Stack
-Daytona: Standardized development environment management.
+Daytona: Standardized development environment and workspace management.
 
 LangChain: Agentic orchestration and tool-calling framework.
 
-LangSmith: Full-stack observability, tracing, and evaluation of AI runs.
+LangSmith: Full-stack observability, tracing, and performance evaluation.
 
-Groq (Llama 3.1 8B): High-speed inference engine for data interpretation.
+Groq (Llama 3.1 8B): Ultra-high-speed inference engine for data interpretation.
 
-Slack SDK: Automated delivery of markdown reports and binary image uploads.
+Slack SDK: Automated delivery of markdown reports and multi-part file uploads.
 
-Pandas & Seaborn: Local statistical processing and dashboard generation.
+Pandas & Seaborn: Local statistical processing and dynamic dashboard generation.
 
 ⚙️ Architecture
-Ingestion: Scans /data for CSV files and processes them locally to minimize token costs.
+Ingestion: Automatically scans the /data directory for CSV files and processes them locally to minimize token costs.
 
-Visualization: Dynamically generates a PNG dashboard based on data types.
+Visualization: Dynamically generates high-resolution Seaborn dashboards based on detected data types.
 
-Reasoning: Passes statistical summaries to Llama 3.1 for insights and recommendations.
+Reasoning: Passes statistical summaries to Llama 3.1 via Groq for deep insights and strategic recommendations.
 
-Delivery: Dispatches a multi-part message (Text + Image) to Slack via a custom LangChain tool.
+Delivery: Dispatches a structured report (Text + Image) to a designated Slack channel via custom LangChain tools.
 
-Monitoring: Every step is traced in real-time via LangSmith for performance auditing.
+Monitoring: Every execution step is traced in real-time via LangSmith for auditing and debugging.
 
 🚀 Quick Start
 1. Environment Setup
-Create a .env file in the root directory:
+Create a .env file in the root directory and populate it with your credentials:
 
 Code snippet
 # AI & Monitoring
@@ -43,13 +43,16 @@ SLACK_CHANNEL_ID=C...
 DAYTONA_API_KEY=dtn_...
 2. Installation & Execution
 Bash
+# Install dependencies
 pip install -r requirements.txt
+
+# Run the agent
 python agent.py
 📁 Project Structure
-agent.py: Core logic for data discovery and AI reasoning.
+agent.py: Core logic for data discovery, AI reasoning, and orchestration.
 
-slack_tool.py: Custom tool for Slack file and message handling.
+slack_tool.py: Specialized LangChain tool for handling Slack API interactions.
 
-data/: Directory for input CSVs and output dashboards.
+data/: Local directory for input CSVs and generated visualization outputs.
 
-.gitignore: Configured to protect .env and local datasets.
+.gitignore: Pre-configured to protect sensitive .env files and local datasets.
