@@ -48,11 +48,10 @@ pip install -r requirements.txt
 
 # Run the agent
 python agent.py
-📁 Project Structure
+
+# 📁 Project Structure
 agent.py: Core logic for data discovery, AI reasoning, and orchestration.
-
 slack_tool.py: Specialized LangChain tool for handling Slack API interactions.
-
 data/: Local directory for input CSVs and generated visualization outputs.
 
 .gitignore: Pre-configured to protect sensitive .env files and local datasets.
